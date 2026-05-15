@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { X, Bug, Zap, Lightbulb } from 'lucide-react'
+import { X, Bug, Zap, Lightbulb, Sparkles } from 'lucide-react'
 
 const initialFormState = {
   title: '',
@@ -9,7 +9,7 @@ const initialFormState = {
   type: 'task',
 }
 
-export default function TaskModal({ isOpen, onClose, onSubmit, task }) {
+export default function TaskModal({ isOpen, onClose, onSubmit, task, onAiAssist }) {
   const [form, setForm] = useState(initialFormState)
 
   useEffect(() => {
@@ -25,6 +25,12 @@ export default function TaskModal({ isOpen, onClose, onSubmit, task }) {
       setForm(initialFormState)
     }
   }, [task])
+
+  useEffect(() => {
+    if (task?.description) {
+      setForm(prev => ({ ...prev, description: task.description }))
+    }
+  }, [task?.description])
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -48,12 +54,22 @@ export default function TaskModal({ isOpen, onClose, onSubmit, task }) {
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white transition-colors">
             {task ? 'Edit Task' : 'Create New Task'}
           </h2>
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onAiAssist}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700 transition-all"
+              title="Get AI assistance"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">AI Assist</span>
+            </button>
+            <button
+              onClick={onClose}
+              className="p-2 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
@@ -72,14 +88,22 @@ export default function TaskModal({ isOpen, onClose, onSubmit, task }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 transition-colors">
-              Description
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors">
+                Description
+              </label>
+              {form.description && (
+                <span className="text-xs text-emerald-500 dark:text-emerald-400 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3" />
+                  AI enhanced
+                </span>
+              )}
+            </div>
             <textarea
               value={form.description}
               onChange={(e) => handleChange('description', e.target.value)}
-              placeholder="Add more details..."
-              rows={3}
+              placeholder="Add more details... or use AI Assist to generate a description"
+              rows={4}
               className="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none"
             />
           </div>

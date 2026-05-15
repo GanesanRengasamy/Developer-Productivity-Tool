@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Dashboard from './components/Dashboard'
 import TaskModal from './components/TaskModal'
 import Header from './components/Header'
+import AIAssistant from './components/AIAssistant'
 import { initialTasks } from './data/tasks'
 
 function App() {
@@ -12,6 +13,7 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
   const [filter, setFilter] = useState('all')
+  const [aiCurrentTask, setAiCurrentTask] = useState(null)
 
   useEffect(() => {
     localStorage.setItem('devflow-tasks', JSON.stringify(tasks))
@@ -48,13 +50,21 @@ function App() {
   }
 
   const openAddModal = () => {
+    setAiCurrentTask(null)
     setEditingTask(null)
     setIsModalOpen(true)
   }
 
   const openEditModal = (task) => {
+    setAiCurrentTask(task)
     setEditingTask(task)
     setIsModalOpen(true)
+  }
+
+  const handleInsertDescription = (description) => {
+    if (editingTask) {
+      setEditingTask(prev => ({ ...prev, description }))
+    }
   }
 
   const filteredTasks = tasks.filter(task => {
@@ -70,7 +80,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 transition-colors duration-300">
       <Header onAddTask={openAddModal} />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -94,6 +104,12 @@ function App() {
         }}
         onSubmit={editingTask ? updateTask : addTask}
         task={editingTask}
+        onAiAssist={() => setAiCurrentTask(editingTask)}
+      />
+
+      <AIAssistant 
+        onInsertDescription={handleInsertDescription} 
+        currentTask={aiCurrentTask}
       />
     </div>
   )
