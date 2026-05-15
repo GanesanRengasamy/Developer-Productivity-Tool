@@ -1,0 +1,173 @@
+import { useState, useEffect } from 'react'
+import { X, Bug, Zap, Lightbulb } from 'lucide-react'
+
+const initialFormState = {
+  title: '',
+  description: '',
+  status: 'todo',
+  priority: 'medium',
+  type: 'task',
+}
+
+export default function TaskModal({ isOpen, onClose, onSubmit, task }) {
+  const [form, setForm] = useState(initialFormState)
+
+  useEffect(() => {
+    if (task) {
+      setForm({
+        title: task.title || '',
+        description: task.description || '',
+        status: task.status || 'todo',
+        priority: task.priority || 'medium',
+        type: task.type || 'task',
+      })
+    } else {
+      setForm(initialFormState)
+    }
+  }, [task])
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    if (!form.title.trim()) return
+    onSubmit(task ? { ...task, ...form } : form)
+    setForm(initialFormState)
+  }
+
+  const handleChange = (field, value) => {
+    setForm(prev => ({ ...prev, [field]: value }))
+  }
+
+  if (!isOpen) return null
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      
+      <div className="relative bg-slate-800 rounded-xl border border-slate-700 w-full max-w-lg shadow-2xl">
+        <div className="flex items-center justify-between p-4 border-b border-slate-700">
+          <h2 className="text-lg font-semibold text-white">
+            {task ? 'Edit Task' : 'Create New Task'}
+          </h2>
+          <button
+            onClick={onClose}
+            className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-4 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">
+              Title *
+            </label>
+            <input
+              type="text"
+              value={form.title}
+              onChange={(e) => handleChange('title', e.target.value)}
+              placeholder="Enter task title..."
+              className="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-2.5 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+              autoFocus
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">
+              Description
+            </label>
+            <textarea
+              value={form.description}
+              onChange={(e) => handleChange('description', e.target.value)}
+              placeholder="Add more details..."
+              rows={3}
+              className="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-2.5 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1.5">
+                Type
+              </label>
+              <div className="flex gap-1">
+                {[
+                  { value: 'task', label: 'Task', icon: Zap },
+                  { value: 'feature', label: 'Feature', icon: Lightbulb },
+                  { value: 'bug', label: 'Bug', icon: Bug },
+                ].map(({ value, label, icon: Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => handleChange('type', value)}
+                    className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition-colors ${
+                      form.type === value
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-slate-700 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1.5">
+                Priority
+              </label>
+              <div className="flex gap-1">
+                {['low', 'medium', 'high', 'critical'].map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => handleChange('priority', p)}
+                    className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-medium uppercase transition-colors ${
+                      form.priority === p
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-slate-700 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {p.charAt(0)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">
+              Status
+            </label>
+            <select
+              value={form.status}
+              onChange={(e) => handleChange('status', e.target.value)}
+              className="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+            >
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium px-4 py-2.5 rounded-lg transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={!form.title.trim()}
+              className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-medium px-4 py-2.5 rounded-lg transition-colors"
+            >
+              {task ? 'Save Changes' : 'Create Task'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
